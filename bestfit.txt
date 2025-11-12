@@ -1,0 +1,73 @@
+#include<iostream>              // Input/Output साठी header file
+using namespace std;
+
+// 🧠 Function: bestFit()
+// हे function प्रत्येक process साठी योग्य memory block निवडतं (Best Fit logic)
+void bestFit(int blockSize[], int m, int processSize[], int n) {
+
+    int allocation[n];          // प्रत्येक process साठी allocated block क्रमांक ठेवण्यासाठी array
+
+    // सुरुवातीला कोणत्याही process ला block allocate केलेला नाही (-1 म्हणजे Not Allocated)
+    for (int i = 0; i < n; i++)
+        allocation[i] = -1;
+
+    // बाह्य loop — प्रत्येक process साठी चालेल
+    for (int i = 0; i < n; i++) {
+
+        int bestIdx = -1;       // सध्याच्या process साठी सर्वोत्तम (best) block index
+
+        // अंतर्गत loop — सर्व blocks तपासेल
+        for (int j = 0; j < m; j++) {
+
+            // जर block मध्ये process बसू शकतो (block >= process)
+            if (blockSize[j] >= processSize[i]) {
+
+                // जर अजूनपर्यंत कोणताही block निवडलेला नाही
+                if (bestIdx == -1)
+                    bestIdx = j;
+
+                // जर सध्याचा block मागील block पेक्षा लहान आहे आणि process बसतो,
+                // तर तोच block best fit ठरेल
+                else if (blockSize[bestIdx] > blockSize[j])
+                    bestIdx = j;
+            }
+        }
+
+        // जर योग्य block सापडला असेल तर तो process ला allocate करा
+        if (bestIdx != -1) {
+            allocation[i] = bestIdx;              // process ला त्या block क्रमांकाला जोडणे
+            blockSize[bestIdx] -= processSize[i]; // block मधून process size वजा करणे (उरलेली जागा)
+        }
+    }
+
+    // Output Table Header
+    cout << "\nProcess No.\tProcess Size\tBlock no.\n";
+
+    // सर्व processes चे result print करणे
+    for (int i = 0; i < n; i++) {
+        cout << " " << i + 1 << "\t\t" << processSize[i] << "\t\t";
+        if (allocation[i] != -1)
+            cout << allocation[i] + 1;   // +1 कारण indexing 0 पासून सुरु होते
+        else
+            cout << "Not Allocated";     // जर process साठी block मिळाला नाही
+        cout << endl;
+    }
+}
+
+// 🧩 main() function — program execution इथून सुरु होते
+int main() {
+    // Memory blocks (sizes in KB)
+    int blockSize[] = {100, 500, 200, 300, 600};
+
+    // Processes (memory requirements in KB)
+    int processSize[] = {212, 417, 112, 426};
+
+    // m = total blocks, n = total processes
+    int m = sizeof(blockSize) / sizeof(blockSize[0]);
+    int n = sizeof(processSize) / sizeof(processSize[0]);
+
+    // Function call → Best Fit algorithm चालवतो
+    bestFit(blockSize, m, processSize, n);
+
+    return 0; // Successful program termination
+}
